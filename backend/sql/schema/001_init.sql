@@ -69,6 +69,5 @@ CREATE TABLE IF NOT EXISTS invoice_items (
     amount NUMERIC(12, 2) NOT NULL
 );
 
--- Indexes for performance
 CREATE INDEX IF NOT EXISTS idx_time_entries_user_invoiced ON time_entries(user_id, invoiced);
 CREATE INDEX IF NOT EXISTS idx_invoices_user_status ON invoices(user_id, status);

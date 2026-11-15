@@ -1,44 +1,68 @@
 @import "tailwindcss";
 
-@theme {
-  --color-canvas-light: #eeeeee;
-  --color-canvas-dark: #181411;
-  --color-foreground-light: #181411;
-  --color-foreground-dark: #cecece;
-  --color-brand-accent: #ff9900;
-  --color-border-neutral: #cecece;
-  --color-paper-muted: #e6d9d1;
-  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
-  --font-heading: 'Roboto', sans-serif;
-}
-
 :root {
+  --border-color: #cecece;
   --background: #eeeeee;
   --foreground: #181411;
-  --accent: #ff9900;
-  --border: #cecece;
-  --muted: #e6d9d1;
+  --utils-scent-orange: #ff9900;
+  --utils-scent-gray-01: #e6d9d1;
+  --code-rust: #a31515;
+  --code-light-gray: #f3f3f3;
+  --code-silver: #d1d1d1;
+  --code-green: #008000;
+  --code-blue: #3b78ff;
+  --status-amber: oklch(66.6% 0.179 58.318);
+}
+
+@theme inline {
+  --color-border-color: var(--border-color);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-utils-scent-orange: var(--utils-scent-orange);
+  --color-utils-scent-gray-01: var(--utils-scent-gray-01);
+  --color-code-rust: var(--code-rust);
+  --color-code-light-gray: var(--code-light-gray);
+  --color-code-silver: var(--code-silver);
+  --color-code-green: var(--code-green);
+  --color-code-blue: var(--code-blue);
+  --color-status-amber: var(--status-amber);
+
+  --font-sans: var(--font-dm-sans);
+  --font-roboto: var(--font-roboto);
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 
 body {
-  background-color: var(--background);
+  background: var(--background);
+  font-family: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
   color: var(--foreground);
-  font-family: var(--font-sans);
+  font-size: 100%;
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-roboto), sans-serif;
+  font-weight: 600;
   letter-spacing: -0.02em;
+  line-height: normal;
 }
 
-/* Custom dashed utility styling for signature craft look */
-.craft-border {
-  border: 1px dashed #cecece;
-}
-
-.craft-card {
-  background: #ffffff;
-  border: 1px solid #cecece;
-  border-radius: 8px;
+h1,
+h4 {
+  font-weight: 200;
 }
