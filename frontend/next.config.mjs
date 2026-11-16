@@ -32,6 +32,7 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  agentRules: false,
   cacheComponents: true,
   partialPrefetching: true,
   images: {

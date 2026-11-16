@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ContactView from "@/components/contact";
@@ -25,7 +25,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function LocalizedContactPage({
+async function ContactLoader({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -37,4 +37,16 @@ export default async function LocalizedContactPage({
 
   const dict = await getDictionary(locale);
   return <ContactView dict={dict.contact} />;
+}
+
+export default function LocalizedContactPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <ContactLoader params={params} />
+    </Suspense>
+  );
 }

@@ -1,7 +1,8 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import WorkView from "@/components/work";
+import WorkSkeleton from "@/components/work/layouts/work-skeleton";
 import {
   buildLocaleAlternates,
   getDictionary,
@@ -25,7 +26,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function LocalizedWorkPage({
+async function WorkLoader({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -37,4 +38,16 @@ export default async function LocalizedWorkPage({
 
   const dict = await getDictionary(locale);
   return <WorkView locale={locale} dict={dict.work} />;
+}
+
+export default function LocalizedWorkPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  return (
+    <Suspense fallback={<WorkSkeleton />}>
+      <WorkLoader params={params} />
+    </Suspense>
+  );
 }

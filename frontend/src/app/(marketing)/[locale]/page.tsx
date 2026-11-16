@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import HomeView from "@/components/home";
@@ -27,7 +27,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function LocalizedHomePage({
+async function HomeLoader({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -39,4 +39,16 @@ export default async function LocalizedHomePage({
 
   const dict = await getDictionary(locale);
   return <HomeView locale={locale} dict={dict.home} />;
+}
+
+export default function LocalizedHomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <HomeLoader params={params} />
+    </Suspense>
+  );
 }

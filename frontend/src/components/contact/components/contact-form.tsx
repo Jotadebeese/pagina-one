@@ -6,10 +6,13 @@ import type { ContactDictionary } from "@/lib/i18n/types";
 import { HONEYPOT_FIELD_NAME } from "@/lib/security";
 import { submitContactInquiry } from "../actions";
 import type { ContactActionState } from "../types";
+import Turnstile from "./turnstile";
 
 interface ContactFormProps {
   dict: ContactDictionary;
 }
+
+const TURNSTILE_ENABLED = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
 /**
  * Interactive inquiry form using React 19 useActionState, hidden honeypot trap,
@@ -181,6 +184,8 @@ export default function ContactForm({ dict }: ContactFormProps) {
           </p>
         )}
       </div>
+
+      {hasInteracted && TURNSTILE_ENABLED && <Turnstile />}
 
       <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
         <CTAButton type="submit" variant="primary" disabled={pending}>

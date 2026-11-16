@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ServicesView from "@/components/services";
@@ -25,7 +25,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function LocalizedServicesPage({
+async function ServicesLoader({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -37,4 +37,16 @@ export default async function LocalizedServicesPage({
 
   const dict = await getDictionary(locale);
   return <ServicesView locale={locale} dict={dict.services} />;
+}
+
+export default function LocalizedServicesPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <ServicesLoader params={params} />
+    </Suspense>
+  );
 }

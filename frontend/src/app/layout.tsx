@@ -43,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" data-scroll-behavior="smooth" className="scroll-smooth">
       <body
         className={`${dmSans.variable} ${roboto.variable} ${ibmPlexThai.variable} bg-background text-foreground selection:bg-utils-scent-orange selection:text-foreground min-h-dvh antialiased`}
       >

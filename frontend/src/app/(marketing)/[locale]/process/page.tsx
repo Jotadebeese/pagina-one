@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProcessView from "@/components/process";
@@ -25,7 +25,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function LocalizedProcessPage({
+async function ProcessLoader({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -37,4 +37,16 @@ export default async function LocalizedProcessPage({
 
   const dict = await getDictionary(locale);
   return <ProcessView locale={locale} dict={dict.process} />;
+}
+
+export default function LocalizedProcessPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <ProcessLoader params={params} />
+    </Suspense>
+  );
 }

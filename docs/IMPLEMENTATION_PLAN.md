@@ -22,7 +22,7 @@
 
 ---
 
-## Phase 3: Caching Webhooks, SEO / AI Discovery & Next.js 16 Hygiene `[ ] Next`
+## Phase 3: Caching Webhooks, SEO / AI Discovery & Next.js 16 Hygiene `[x] Completed`
 
 1. **Clean Up `next dev` Warnings Spotted During Preview:**
    * Remove auto-generated duplicate `frontend/AGENTS.md` and configure `agentRules: false` in `frontend/next.config.mjs` (keep root `AGENTS.md` as the single source of truth).
@@ -40,7 +40,7 @@
 
 ---
 
-## Phase 4: High-Converting Agency UI, Deep-Dive Case Studies & Interactive Tools
+## Phase 4: High-Converting Agency UI, Deep-Dive Case Studies & Interactive Tools `[ ] Next`
 
 Modeled on the studio teardowns in [`docs/STRATEGY_AND_MARKET.md`](./STRATEGY_AND_MARKET.md) (`craate.com`, `significa.co`, `bakkenbaeck.com`, `metalab.com`, `work.co`):
 
