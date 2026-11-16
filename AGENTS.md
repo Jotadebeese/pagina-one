@@ -1,7 +1,7 @@
 <!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
 
-This project uses **Next.js 15+** (App Router, upgrading cleanly toward Next.js 16 conventions) with **Tailwind CSS v4** and **React 19**. APIs, conventions, and file structure differ from legacy Pages Router or Tailwind v3 patterns. Refer to [Next.js docs](https://nextjs.org/docs) and this file before writing code.
+This project uses **Next.js 16** (App Router with `cacheComponents: true`) alongside **Tailwind CSS v4** and **React 19**. APIs, conventions, and file structure differ from legacy Pages Router, Next.js 15 `unstable_cache`, or Tailwind v3 patterns. Refer to `frontend/node_modules/next/dist/docs/` or [Next.js docs](https://nextjs.org/docs) and this file before writing code.
 <!-- END:nextjs-agent-rules -->
 
 ---
@@ -78,7 +78,7 @@ Keep cross-cutting helpers strictly organized in `src/lib/`:
 
 ```text
 frontend/src/lib/
-├── cache/                          <- devAwareCache wrapper, CACHE_TAGS constants, revalidation helpers
+├── cache/                          <- CACHE_TAGS constants and updateTag / revalidateTag helpers
 ├── i18n/                           <- locales config (["en", "th"]), getDictionary(locale), path localizers
 │   └── dictionaries/               <- Typed en.ts and th.ts server-only translation dictionaries
 ├── security/                       <- Cloudflare Turnstile verification, honeypot checks, security headers
@@ -92,16 +92,17 @@ frontend/src/lib/
 
 Operating costs must stay near **$0/month** on serverless edge/CDN hosting while delivering sub-second loads across Thai mobile networks and global visitors.
 
-### Rule 1: Zero Time-Based Revalidation
-* **FORBIDDEN:** `export const revalidate = <seconds>` or `unstable_cache(..., { revalidate: 60 })`. Never poll or expire cached pages/queries on a timer.
-* **REQUIRED:** Every public page is statically prerendered (`○ Static`) at build time (`generateStaticParams`) or cached indefinitely (`revalidate: false`), and invalidated **exclusively on demand** when content changes via:
-  * `revalidateTag(tag, { expire: 0 })` (and matching `revalidatePath()`), triggered either by future CMS `afterChange`/`afterDelete` hooks or a signed `POST /api/revalidate` webhook.
+### Rule 1: Zero Short-TTL Revalidation
+* **FORBIDDEN:** `export const revalidate = <seconds>` or short-interval cache profiles (`seconds`, `minutes`, `hours`). Never poll or expire cached pages/queries on frequent timers.
+* **REQUIRED:** Every public page and data query uses Next.js 16 **`cacheComponents: true`** with the **`"use cache"`** directive, explicit **`cacheTag()`** keys, and **`cacheLife("max")`** (`stale: 5m`, `revalidate: 30d`, `expire: never`), and is invalidated **on demand** when content changes via:
+  * `updateTag(tag)` inside Server Actions (immediate read-your-own-writes expiration, matching `paradisepoolvillas`).
+  * `revalidateTag(tag, "max")` + `revalidatePath()` inside signed `POST /api/revalidate` webhooks (or CMS hooks if added later).
 
-### Rule 2: `devAwareCache()` Pattern
-All server-side data fetchers live in a dedicated data module and wrap `unstable_cache` with `devAwareCache()`:
-* In `development` (`process.env.NODE_ENV === "development"`), bypass `unstable_cache` so edits appear immediately.
-* In `production`, cache indefinitely with explicit tag keys (`projects`, `case-studies`, `services`, `site-copy`).
-* Every new cached fetcher **must** have a corresponding tag registered in `CACHE_TAGS` and invalidated in `/api/revalidate` (or collection hooks if a CMS is attached later).
+### Rule 2: `"use cache"` + `cacheTag()` + `cacheLife("max")` Pattern
+All server-side data fetchers live in dedicated query/data modules and start their body with `"use cache"`:
+* Call `cacheTag(...)` with constants from `CACHE_TAGS` (`projects`, `case-studies`, `services`, `site-copy`) and per-item tags (`case-study-${slug}`).
+* Call `cacheLife("max")` so cached entries live indefinitely in the edge/server cache until `updateTag` or `revalidateTag` runs.
+* Wrap any truly request-time Client/dynamic components (e.g., `usePathname()` or request-dependent UI) in clean Suspense boundaries when required by `cacheComponents`.
 
 ### Rule 3: Asset, Script & Compute Egress Guards (Proven in `portfolio_2025`)
 * **Loop Videos (`ProjectLoopVideo`):** Always set `preload="none"` and defer `<source>` attachment until the element approaches the viewport via `IntersectionObserver` (`rootMargin: "150px 0px"`). Offscreen demo videos must consume **0 bytes** of CDN/Blob bandwidth on initial load.

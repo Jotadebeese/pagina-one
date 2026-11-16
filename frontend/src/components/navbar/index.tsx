@@ -25,6 +25,8 @@ export default function Navbar() {
           className="flex items-center gap-1 sm:gap-2"
         >
           <NavLink href="/work">Work</NavLink>
+          <NavLink href="/services">Services</NavLink>
+          <NavLink href="/process">Process</NavLink>
           <NavLink href="/contact">Contact</NavLink>
         </nav>
       </div>

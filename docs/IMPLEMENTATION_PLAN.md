@@ -60,10 +60,11 @@
 
 ## Phase 3: Zero-TTL Caching, Egress Guards & SEO / AI Discovery
 
-1. **Zero-TTL Cache Layer (`src/lib/cache/index.ts`):**
-   * Implement `devAwareCache` (identical to `portfolio_2025`): bypasses `unstable_cache` when `NODE_ENV === "development"`, caches indefinitely (`revalidate: false` / tag-only) in production.
-   * Define explicit `CACHE_TAGS` (`projects`, `case-studies`, `services`, `site-copy`).
-   * Add `src/app/api/revalidate/route.ts` accepting a signed `REVALIDATION_SECRET` header/token and calling `revalidateTag(tag, { expire: 0 })` + `revalidatePath()` on demand. **Zero `revalidate: <seconds>` timers anywhere.**
+1. **Next.js 16 `"use cache"` Layer (`src/lib/cache/index.ts`):**
+   * Enable `cacheComponents: true` in `next.config.mjs` (matching `paradisepoolvillas`).
+   * Use `"use cache"` + `cacheTag(...)` + `cacheLife("max")` in all server data queries so cached results live until invalidated on demand (`expire: never`).
+   * Define explicit `CACHE_TAGS` (`projects`, `case-studies`, `services`, `site-copy`) and export `updateTag` / `revalidateTag(tag, "max")` helpers.
+   * Add `src/app/api/revalidate/route.ts` accepting a signed `REVALIDATION_SECRET` header/token and calling `revalidateTag(tag, "max")` + `revalidatePath()` on demand. **Zero short-TTL `revalidate: <seconds>` timers anywhere.**
 
 2. **Bandwidth & Script Egress Guards:**
    * Port `ProjectLoopVideo` (`src/components/common/project-loop-video.tsx`) with `preload="none"` and `IntersectionObserver` (`rootMargin: "150px 0px"`) so showcase MP4/WebM loops fetch zero bytes until scrolled near the viewport.

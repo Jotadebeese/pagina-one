@@ -14,12 +14,18 @@ export default function Footer() {
             height={20}
           />
           <span className="text-foreground font-semibold">PAGINA</span>
-          <span>— Web apps, systems & digital platforms.</span>
+          <span>— Web apps, systems &amp; digital platforms.</span>
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-5">
           <Link href="/work" className="hover:text-foreground underline">
             Work
+          </Link>
+          <Link href="/services" className="hover:text-foreground underline">
+            Services
+          </Link>
+          <Link href="/process" className="hover:text-foreground underline">
+            Process
           </Link>
           <Link href="/contact" className="hover:text-foreground underline">
             Contact

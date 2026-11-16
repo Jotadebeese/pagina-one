@@ -19,7 +19,7 @@ pagina-one/
 ├── docs/
 │   ├── STRATEGY_AND_MARKET.md  <- Positioning, Craate/global learnings & Thailand competitor matrix
 │   └── IMPLEMENTATION_PLAN.md  <- Phased technical build roadmap
-├── frontend/                   <- Next.js 15+ (App Router) + React 19 + TypeScript + Tailwind CSS v4
+├── frontend/                   <- Next.js 16 (App Router, cacheComponents) + React 19 + TypeScript + Tailwind CSS v4
 │   ├── public/images/          <- Pagina SVG marks, wordmarks, and UI assets
 │   └── src/
 │       ├── app/                <- Thin routes, (marketing)/[locale], sitemap, robots, llms.txt, /api/revalidate
