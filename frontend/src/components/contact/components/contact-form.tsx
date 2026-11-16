@@ -2,15 +2,20 @@
 
 import React, { useActionState, useState } from "react";
 import CTAButton from "@/components/common/cta-button";
+import type { ContactDictionary } from "@/lib/i18n/types";
 import { HONEYPOT_FIELD_NAME } from "@/lib/security";
 import { submitContactInquiry } from "../actions";
 import type { ContactActionState } from "../types";
+
+interface ContactFormProps {
+  dict: ContactDictionary;
+}
 
 /**
  * Interactive inquiry form using React 19 useActionState, hidden honeypot trap,
  * and lazy interaction tracking so third-party Turnstile scripts only mount after focus.
  */
-export default function ContactForm() {
+export default function ContactForm({ dict }: ContactFormProps) {
   const initialState: ContactActionState | null = null;
   const [state, formAction, pending] = useActionState(
     submitContactInquiry,
@@ -23,12 +28,13 @@ export default function ContactForm() {
       <div className="border-border-color space-y-3 rounded-lg border bg-white p-6 sm:p-8">
         <div className="inline-flex items-center gap-2 font-mono text-xs text-[#716860] uppercase">
           <span className="bg-utils-scent-orange h-2 w-2 rounded-full" />
-          Inquiry Received
+          {dict.successBadge}
         </div>
-        <h2 className="text-foreground text-2xl font-semibold">Thank you.</h2>
+        <h2 className="text-foreground text-2xl font-semibold">
+          {dict.successTitle}
+        </h2>
         <p className="text-sm leading-relaxed text-[#5c544d]">
-          {state.message ||
-            "Your inquiry was submitted successfully. We'll follow up shortly."}
+          {dict.successMessage}
         </p>
       </div>
     );
@@ -77,7 +83,7 @@ export default function ContactForm() {
             htmlFor="name"
             className="text-foreground block font-mono text-xs uppercase"
           >
-            Name
+            {dict.form.nameLabel}
           </label>
           <input
             id="name"
@@ -88,7 +94,7 @@ export default function ContactForm() {
             defaultValue={state?.submittedData?.name ?? ""}
             aria-invalid={!!state?.errors?.name}
             aria-describedby={state?.errors?.name ? "name-error" : undefined}
-            placeholder="Your name"
+            placeholder={dict.form.namePlaceholder}
             className="border-border-color bg-background/50 focus:border-foreground w-full rounded border px-3.5 py-2.5 text-sm outline-none"
           />
           {state?.errors?.name && (
@@ -103,7 +109,7 @@ export default function ContactForm() {
             htmlFor="email"
             className="text-foreground block font-mono text-xs uppercase"
           >
-            Email
+            {dict.form.emailLabel}
           </label>
           <input
             id="email"
@@ -114,7 +120,7 @@ export default function ContactForm() {
             defaultValue={state?.submittedData?.email ?? ""}
             aria-invalid={!!state?.errors?.email}
             aria-describedby={state?.errors?.email ? "email-error" : undefined}
-            placeholder="you@company.com"
+            placeholder={dict.form.emailPlaceholder}
             className="border-border-color bg-background/50 focus:border-foreground w-full rounded border px-3.5 py-2.5 text-sm outline-none"
           />
           {state?.errors?.email && (
@@ -130,7 +136,7 @@ export default function ContactForm() {
           htmlFor="projectType"
           className="text-foreground block font-mono text-xs uppercase"
         >
-          Project Type
+          {dict.form.projectTypeLabel}
         </label>
         <select
           id="projectType"
@@ -139,13 +145,13 @@ export default function ContactForm() {
           className="border-border-color bg-background/50 focus:border-foreground w-full rounded border px-3.5 py-2.5 text-sm outline-none"
         >
           <option value="web-platform">
-            High-Velocity Web &amp; Direct-Booking Platform
+            {dict.form.projectTypes.webPlatform}
           </option>
           <option value="custom-system">
-            Custom Operations System / Web App MVP
+            {dict.form.projectTypes.customSystem}
           </option>
-          <option value="retainer">Technical Partner Retainer</option>
-          <option value="other">Other / Architecture Review</option>
+          <option value="retainer">{dict.form.projectTypes.retainer}</option>
+          <option value="other">{dict.form.projectTypes.other}</option>
         </select>
       </div>
 
@@ -154,7 +160,7 @@ export default function ContactForm() {
           htmlFor="message"
           className="text-foreground block font-mono text-xs uppercase"
         >
-          Project Scope
+          {dict.form.messageLabel}
         </label>
         <textarea
           id="message"
@@ -166,7 +172,7 @@ export default function ContactForm() {
           aria-describedby={
             state?.errors?.message ? "message-error" : undefined
           }
-          placeholder="What problem are we solving, and what timeline are you aiming for?"
+          placeholder={dict.form.messagePlaceholder}
           className="border-border-color bg-background/50 focus:border-foreground w-full rounded border px-3.5 py-2.5 text-sm outline-none"
         />
         {state?.errors?.message && (
@@ -178,12 +184,10 @@ export default function ContactForm() {
 
       <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
         <CTAButton type="submit" variant="primary" disabled={pending}>
-          {pending ? "Sending..." : "Send inquiry"}
+          {pending ? dict.form.submitPending : dict.form.submitIdle}
         </CTAButton>
         <span className="font-mono text-[11px] text-[#716860]">
-          {hasInteracted
-            ? "Spam protection ready"
-            : "Protected against automated spam"}
+          {hasInteracted ? dict.form.spamReady : dict.form.spamProtected}
         </span>
       </div>
     </form>

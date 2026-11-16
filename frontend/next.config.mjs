@@ -54,6 +54,15 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/", destination: "/en", permanent: false },
+      { source: "/work", destination: "/en/work", permanent: false },
+      { source: "/services", destination: "/en/services", permanent: false },
+      { source: "/process", destination: "/en/process", permanent: false },
+      { source: "/contact", destination: "/en/contact", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

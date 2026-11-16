@@ -29,6 +29,7 @@
 
   --font-sans: var(--font-dm-sans);
   --font-roboto: var(--font-roboto);
+  --font-thai: var(--font-ibm-plex-thai);
 }
 
 @layer utilities {
@@ -65,4 +66,27 @@ h6 {
 h1,
 h4 {
   font-weight: 200;
+}
+
+:lang(th) {
+  font-family:
+    var(--font-ibm-plex-thai), var(--font-dm-sans), system-ui, -apple-system,
+    sans-serif;
+  line-height: 1.65;
+}
+
+:lang(th) h1,
+:lang(th) h2,
+:lang(th) h3,
+:lang(th) h4,
+:lang(th) h5,
+:lang(th) h6 {
+  font-family: var(--font-ibm-plex-thai), var(--font-roboto), sans-serif;
+  letter-spacing: 0em;
+  line-height: 1.45;
+}
+
+:lang(th) h1,
+:lang(th) h4 {
+  font-weight: 400;
 }

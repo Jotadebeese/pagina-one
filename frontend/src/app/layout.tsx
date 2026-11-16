@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Roboto } from "next/font/google";
+import { DM_Sans, IBM_Plex_Sans_Thai, Roboto } from "next/font/google";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -30,6 +30,13 @@ const roboto = Roboto({
   display: "swap",
 });
 
+const ibmPlexThai = IBM_Plex_Sans_Thai({
+  variable: "--font-ibm-plex-thai",
+  subsets: ["thai", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -38,7 +45,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body
-        className={`${dmSans.variable} ${roboto.variable} bg-background text-foreground selection:bg-utils-scent-orange selection:text-foreground min-h-dvh antialiased`}
+        className={`${dmSans.variable} ${roboto.variable} ${ibmPlexThai.variable} bg-background text-foreground selection:bg-utils-scent-orange selection:text-foreground min-h-dvh antialiased`}
       >
         {children}
       </body>

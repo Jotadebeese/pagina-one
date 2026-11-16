@@ -1,12 +1,12 @@
 <!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
 
-This project uses **Next.js 16** (App Router with `cacheComponents: true`) alongside **Tailwind CSS v4** and **React 19**. APIs, conventions, and file structure differ from legacy Pages Router, Next.js 15 `unstable_cache`, or Tailwind v3 patterns. Refer to `frontend/node_modules/next/dist/docs/` or [Next.js docs](https://nextjs.org/docs) and this file before writing code.
+This project uses **Next.js 16** (App Router with `cacheComponents: true`) alongside **Tailwind CSS v4** and **React 19** in `frontend/`, paired with a planned **Go (`net/http` + `sqlc` + PostgreSQL)** backend in `backend/` for on-site AI tooling and the Client Platform (`/portal`). APIs and file structure differ from legacy Pages Router or Next.js 15 `unstable_cache` patterns. Refer to `frontend/node_modules/next/dist/docs/` or [Next.js docs](https://nextjs.org/docs) and this file before writing code.
 <!-- END:nextjs-agent-rules -->
 
 ---
 
-# AGENTS.md — Pagina Agency Website & Platform Blueprint
+# AGENTS.md — Pagina Agency Website, AI Engine & Client Platform Blueprint
 
 > Single source of truth for AI agents and pair-programming sessions in `pagina-one`.
 > Read this FIRST before modifying any code.
@@ -16,17 +16,18 @@ This project uses **Next.js 16** (App Router with `cacheComponents: true`) along
 ## 1. Project Overview & Brand Positioning
 
 * **Brand Name:** **Pagina** (linked to [`jotadebeese.com`](https://jotadebeese.com)).
-* **What We Build:** Custom web applications, booking & operations platforms, and automated software systems—engineered in Thailand for local businesses and global teams.
+* **What We Build:** Custom web applications, booking & operations platforms, and automated AI/software systems—engineered in Thailand for local businesses and global teams.
 * **Domain Config:** Keep the canonical site URL (`NEXT_PUBLIC_SITE_URL`) and contact channels configurable via environment/config while finalizing the primary domain (shortlist: `paginaworks.com` / `pagina.works`).
-* **Archived Invoicing App:** The standalone Go + PostgreSQL (`sqlc`) + Next.js contractor time-tracking & invoicing engine previously built in this repo is preserved intact on git branch `archive/invoicing-v1` (tag `invoicing-v1`). Do **not** re-introduce invoicing backend/ledger routes into this repository.
+* **Dual-Tier Architecture:**
+  * **`frontend/` (Next.js 16):** Static-first bilingual (`en`/`th`) agency storefront (`/en/*`, `/th/*`) + authenticated Client Platform UI (`/portal`). Public marketing pages stay cached at the edge at near-$0 idle cost.
+  * **`backend/` (Go 1.22+ `net/http` + `pgx/v5` + `sqlc` + PostgreSQL — Phase 5):** Lightweight compiled static binary powering live **on-site AI project scoping / proposal PDF generation**, **LINE OA webhook integrations**, and **Client Portal APIs** (`/api/v1/briefs/*`, `/api/v1/portal/*`).
+* **Archived Invoicing App:** The standalone Go + PostgreSQL (`sqlc`) + Next.js contractor time-tracking & invoicing engine previously built in this repo is preserved intact on git branch `archive/invoicing-v1` (tag `invoicing-v1`). Do **not** mix standalone invoicing SaaS routes back into the agency codebase.
 
 ---
 
-## 2. Directory & Component Conventions (`frontend/src/` — `portfolio_2025` Standard)
+## 2. Directory & Component Conventions
 
-Follow the modular, domain-driven structure proven in `portfolio_2025`:
-
-### Route Layer (`src/app/`)
+### Frontend (`frontend/src/` — `portfolio_2025` Standard)
 `src/app/` is strictly for routing, layouts, metadata, `generateStaticParams`, loading boundaries, SEO endpoints, and webhook handlers. **Route `page.tsx` files must remain thin Server Components** that resolve locale/data and render the container from `@/components/<domain>`.
 
 ```text
@@ -40,108 +41,92 @@ frontend/src/app/
 ├── api/
 │   └── revalidate/
 │       └── route.ts                <- Signed webhook calling revalidateTag() / revalidatePath()
+├── portal/                         <- Authenticated Pagina Client Platform (milestones, staging, deliverables)
 └── (marketing)/
-    ├── page.tsx                    <- Root redirect/rewrite to default locale (/en or detected locale)
     └── [locale]/
         ├── layout.tsx              <- Locale shell (Navbar, Footer, JSON-LD, lang attribute)
-        ├── page.tsx                <- Agency Home (renders <HomeView />)
+        ├── page.tsx                <- Multi-section Agency Home (<HomeView />)
+        ├── about/
+        │   └── page.tsx            <- Studio & principal engineer (<AboutView />)
         ├── work/
-        │   ├── page.tsx            <- Case studies index (renders <WorkView />)
+        │   ├── page.tsx            <- Filterable case studies index (<WorkView />)
         │   ├── loading.tsx         <- Skeleton matching WorkView layout
         │   └── [slug]/
-        │       ├── page.tsx        <- Deep-dive case study (renders <CaseStudyView />)
+        │       ├── page.tsx        <- Deep-dive case study (<CaseStudyView />)
         │       └── loading.tsx     <- Skeleton matching CaseStudyView layout
         ├── services/
-        │   └── page.tsx            <- Capabilities & engagement tiers (renders <ServicesView />)
+        │   └── page.tsx            <- Productized tiers & comparison matrix (<ServicesView />)
         ├── process/
-        │   └── page.tsx            <- Engineering workflow & stack (renders <ProcessView />)
+        │   └── page.tsx            <- Engineering workflow & stack (<ProcessView />)
         └── contact/
-            └── page.tsx            <- Project brief & Thailand/global channels (renders <ContactView />)
+            └── page.tsx            <- Interactive brief builder & AI estimator (<ContactView />)
 ```
 
-### Feature Component Modules (`src/components/<domain>/`)
 Every feature domain is self-contained inside `src/components/<domain>/`:
-
 ```text
 frontend/src/components/<domain>/
 ├── index.tsx                       <- Main domain entry container
 ├── components/                     <- Kebab-case sub-components (e.g., project-card.tsx, project-loop-video.tsx, roi-calculator.tsx)
 ├── layouts/                        <- Section layouts + matching *-skeleton.tsx loading placeholders
-├── actions.ts                      <- "use server" actions (Zod validation, honeypot, Turnstile check)
-├── schema.ts                       <- Zod validation schemas
+├── actions.ts                      <- "use server" actions (validation, honeypot, Turnstile check)
+├── schema.ts                       <- Validation schemas
 ├── types.ts                        <- Domain-specific TypeScript interfaces
 └── utils/                          <- Pure domain helper functions
 ```
 
-### Shared Infrastructure (`src/lib/`)
-Keep cross-cutting helpers strictly organized in `src/lib/`:
-
+Shared helpers live strictly in `src/lib/`:
 ```text
 frontend/src/lib/
 ├── cache/                          <- CACHE_TAGS constants and updateTag / revalidateTag helpers
-├── i18n/                           <- locales config (["en", "th"]), getDictionary(locale), path localizers
-│   └── dictionaries/               <- Typed en.ts and th.ts server-only translation dictionaries
-├── security/                       <- Cloudflare Turnstile verification, honeypot checks, security headers
-├── seo/                            <- JSON-LD builders (ProfessionalService, WebSite, CreativeWork, FAQPage) & hreflang helpers
+├── i18n/                           <- config.ts (client-safe), index.ts (server-only getDictionary), dictionaries/{en,th}.ts
+├── security/                       <- Cloudflare Turnstile verification, honeypot checks
+├── seo/                            <- JSON-LD builders & canonical helpers
 └── utils/                          <- cn() and pure formatting utilities
 ```
+
+### Go Backend (`backend/` — Idiomatic Flat Packages, Phase 5)
+When implementing `backend/`, follow flat, concrete Go packages (`cmd/server`, `internal/{config,db,ai,pdf,worker,server}`, `sql/{schema,queries}`) compiled cleanly via `sqlc` and `pgx/v5`, using native goroutine worker pools for async AI/PDF/LINE/email tasks.
 
 ---
 
 ## 3. Caching, On-Demand Revalidation & Cost-Control Protocol
 
-Operating costs must stay near **$0/month** on serverless edge/CDN hosting while delivering sub-second loads across Thai mobile networks and global visitors.
+Operating costs for public agency traffic must stay near **$0/month** on serverless edge/CDN hosting while delivering sub-second loads across Thai mobile networks and global visitors.
 
 ### Rule 1: Zero Short-TTL Revalidation
 * **FORBIDDEN:** `export const revalidate = <seconds>` or short-interval cache profiles (`seconds`, `minutes`, `hours`). Never poll or expire cached pages/queries on frequent timers.
-* **REQUIRED:** Every public page and data query uses Next.js 16 **`cacheComponents: true`** with the **`"use cache"`** directive, explicit **`cacheTag()`** keys, and **`cacheLife("max")`** (`stale: 5m`, `revalidate: 30d`, `expire: never`), and is invalidated **on demand** when content changes via:
-  * `updateTag(tag)` inside Server Actions (immediate read-your-own-writes expiration, matching `paradisepoolvillas`).
-  * `revalidateTag(tag, "max")` + `revalidatePath()` inside signed `POST /api/revalidate` webhooks (or CMS hooks if added later).
+* **REQUIRED:** Every public page and data query uses Next.js 16 **`cacheComponents: true`** with the **`"use cache"`** directive, explicit **`cacheTag()`** keys, and **`cacheLife("max")`** (`stale: 5m`, `revalidate: 30d`, `expire: never`), and is invalidated **on demand** via:
+  * `updateTag(tag)` inside Server Actions (immediate read-your-own-writes expiration).
+  * `revalidateTag(tag, "max")` + `revalidatePath()` inside signed `POST /api/revalidate` webhooks.
 
-### Rule 2: `"use cache"` + `cacheTag()` + `cacheLife("max")` Pattern
-All server-side data fetchers live in dedicated query/data modules and start their body with `"use cache"`:
-* Call `cacheTag(...)` with constants from `CACHE_TAGS` (`projects`, `case-studies`, `services`, `site-copy`) and per-item tags (`case-study-${slug}`).
-* Call `cacheLife("max")` so cached entries live indefinitely in the edge/server cache until `updateTag` or `revalidateTag` runs.
-* Wrap any truly request-time Client/dynamic components (e.g., `usePathname()` or request-dependent UI) in clean Suspense boundaries when required by `cacheComponents`.
-
-### Rule 3: Asset, Script & Compute Egress Guards (Proven in `portfolio_2025`)
-* **Loop Videos (`ProjectLoopVideo`):** Always set `preload="none"` and defer `<source>` attachment until the element approaches the viewport via `IntersectionObserver` (`rootMargin: "150px 0px"`). Offscreen demo videos must consume **0 bytes** of CDN/Blob bandwidth on initial load.
-* **Lazy Bot Protection (`Cloudflare Turnstile`):** Never load Turnstile scripts eagerly on landing pages. Mount the widget lazily only when the user opens or focuses the contact/brief form (`inert` when hidden), saving ~1.78 MB of third-party JS on initial page load.
-* **Client-Side Filtering on Static Data:** Fetch case-study/project cards at build time and filter by industry/capability tag instantaneously on the client (`0ms` server/DB cost, zero query round-trips).
-* **Static Dictionaries:** Never ship unused translation dictionaries to the client bundle—resolve `getDictionary(locale)` in Server Components and pass only needed props down to Client Components.
+### Rule 2: Client/Server Boundary & Egress Guards
+* **Client-Safe i18n Config:** Keep `locales`, `Locale`, and `localizePath` inside `src/lib/i18n/config.ts`—never import server-only `"use cache"` dictionaries (`src/lib/i18n/index.ts`) from `"use client"` components.
+* **Loop Videos (`ProjectLoopVideo`):** Always set `preload="none"` and defer `<source>` attachment via `IntersectionObserver` (`rootMargin: "150px 0px"`).
+* **Lazy Bot Protection (`Cloudflare Turnstile`):** Never load Turnstile scripts eagerly on landing pages; mount lazily only on first form focus/interaction (`hasInteracted`).
+* **Client-Side Filtering on Static Data:** Fetch case studies at build time and filter by category instantaneously on the client (`0ms` server/DB cost).
 
 ---
 
 ## 4. Bilingual Localization (`en` & `th`) & Typography Rules
 
-* **Supported Locales:** `en` (English — international/expat/B2B) and `th` (Thai — local SMEs, hospitality, clinics, real estate).
-* **Static Locale Generation:** `[locale]` routes implement `generateStaticParams()` returning `[{ locale: "en" }, { locale: "th" }]` so both language trees compile to static HTML at build time.
-* **SEO & `hreflang`:** Every localized page emits canonical URLs and `alternates.languages` (`en`, `th`, `x-default`) plus matching `<html lang={locale}>`.
-* **Typography (`next/font/google`):**
-  * Latin Body & UI: `DM_Sans` (`--font-dm-sans`)
-  * Latin Headings: `Roboto` (`--font-roboto`), `font-weight: 200` on `h1`/`h4`, `600` on subheaders, `letter-spacing: -0.02em`.
-  * Thai Script: `IBM_Plex_Sans_Thai` (`--font-ibm-plex-thai`) for crisp modern readability across desktop and mobile.
-* **CRITICAL Thai Typography CSS Rule:** Negative letter-spacing (`-0.02em`) and tight line heights break Thai tone marks (`วรรณยุกต์`) and stacked upper/lower vowels. Under `:lang(th)` in `globals.css`, **always** reset heading `letter-spacing: 0em` and set comfortable `line-height` (`1.45`–`1.65`) and font-weight (`400`/`600`, avoiding ultra-thin `200` on complex Thai glyphs).
+* **Supported Locales:** `en` and `th`, statically generated via `generateStaticParams()` under `(marketing)/[locale]/`.
+* **Fonts (`next/font/google`):** `DM_Sans` (`--font-dm-sans`), `Roboto` (`--font-roboto`), and `IBM_Plex_Sans_Thai` (`--font-ibm-plex-thai`).
+* **CRITICAL Thai Typography CSS Rule:** Under `:lang(th)` in `globals.css`, always reset heading `letter-spacing: 0em`, increase `line-height` (`1.45`–`1.65`), and use `font-weight: 400`/`600` (avoiding `200`) so Thai vowels and tone marks (`วรรณยุกต์`) never clip or collide.
 
 ---
 
 ## 5. Tailwind CSS v4 & Signature Design System (`jotadebeese.com` DNA)
 
 * Configured in `src/app/globals.css` via `@theme inline` (no `tailwind.config.js`).
-* **Color Tokens:**
-  * Background Canvas: `bg-background` (`#eeeeee`) / Dark `#181411`
-  * Foreground Text: `text-foreground` (`#181411`) / Dark `#cecece`
-  * Signature Brand Accent: `bg-utils-scent-orange` / `text-utils-scent-orange` (`#ff9900`)
-  * Muted Paper Gray: `bg-utils-scent-gray-01` (`#e6d9d1`)
-  * Neutral Borders: `border-border-color` (`#cecece`) — prefer subtle dashed borders (`border-dashed border-border-color`) and double-framed frosted tray styling over heavy drop shadows.
-* **Tailwind v4 Gotcha:** Never write `@apply ... !important;` (crashes PostCSS). Use prefix syntax `@apply !bg-foreground` when needed.
-* **Engineering Voice:** Plainspoken, pragmatic engineer explaining real systems and business outcomes. Never use generic corporate buzzwords (*synergy*, *bespoke holistic solutions*, *leveraging cutting-edge paradigms*).
+* **Tokens:** `bg-background` (`#eeeeee`), `text-foreground` (`#181411`), `bg-utils-scent-orange` (`#ff9900`), `bg-utils-scent-gray-01` (`#e6d9d1`), `border-border-color` (`#cecece`). Prefer clean dashed borders over heavy drop shadows.
+* **Tailwind v4 Gotcha:** Never write `@apply ... !important;` — use `@apply !className` syntax.
+* **Engineering Voice:** Plainspoken, pragmatic engineer explaining real systems and commercial ROI—no generic corporate fluff.
 
 ---
 
-## 6. Security Headers (`next.config.mjs` / `next.config.ts`)
+## 6. Security Headers (`next.config.mjs`)
 
-Enforce baseline production security headers globally via `headers()` (modeled on `portfolio_2025`):
+Enforce globally via `headers()`:
 * `X-Content-Type-Options: nosniff`
 * `X-Frame-Options: SAMEORIGIN`
 * `X-XSS-Protection: 1; mode=block`
@@ -149,12 +134,3 @@ Enforce baseline production security headers globally via `headers()` (modeled o
 * `Referrer-Policy: strict-origin-when-cross-origin`
 * `Cross-Origin-Opener-Policy: same-origin-allow-popups`
 * `Permissions-Policy: camera=(), geolocation=(), microphone=()`
-
----
-
-## 7. Known Gotchas & Pre-Launch Guardrails
-
-1. **Zero-Cost Static Baseline:** Do not require a live PostgreSQL server just to render agency marketing pages. Keep v1 case studies/copy typed and cached statically until an editorial CMS is genuinely needed.
-2. **Form Spam Defense:** Always combine a hidden honeypot field (`hp_company`) + lazy Cloudflare Turnstile verification + Zod server validation inside `actions.ts`.
-3. **Scroll & Anchor Precision:** When implementing table-of-contents or section jump links on case studies, bypass Next.js hash-cache quirks with `history.pushState()` + `element.scrollIntoView()` if clicking the active hash repeatedly.
-4. **Bundle Discipline:** Audit client bundle impact with `@next/bundle-analyzer` before adding heavy charting, animation, or icon packages.

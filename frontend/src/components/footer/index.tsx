@@ -1,8 +1,16 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { localizePath, type Locale } from "@/lib/i18n";
+import type { FooterDictionary, NavDictionary } from "@/lib/i18n/types";
 
-export default function Footer() {
+interface FooterProps {
+  locale: Locale;
+  dict: FooterDictionary;
+  navDict: NavDictionary;
+}
+
+export default function Footer({ locale, dict, navDict }: FooterProps) {
   return (
     <footer className="border-border-color bg-utils-scent-gray-01/30 mt-20 border-t border-dashed py-10">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-xs text-[#5c544d] sm:flex-row sm:px-6">
@@ -14,26 +22,38 @@ export default function Footer() {
             height={20}
           />
           <span className="text-foreground font-semibold">PAGINA</span>
-          <span>— Web apps, systems &amp; digital platforms.</span>
+          <span>— {dict.tagline}</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-5">
-          <Link href="/work" className="hover:text-foreground underline">
-            Work
+          <Link
+            href={localizePath(locale, "/work")}
+            className="hover:text-foreground underline"
+          >
+            {navDict.work}
           </Link>
-          <Link href="/services" className="hover:text-foreground underline">
-            Services
+          <Link
+            href={localizePath(locale, "/services")}
+            className="hover:text-foreground underline"
+          >
+            {navDict.services}
           </Link>
-          <Link href="/process" className="hover:text-foreground underline">
-            Process
+          <Link
+            href={localizePath(locale, "/process")}
+            className="hover:text-foreground underline"
+          >
+            {navDict.process}
           </Link>
-          <Link href="/contact" className="hover:text-foreground underline">
-            Contact
+          <Link
+            href={localizePath(locale, "/contact")}
+            className="hover:text-foreground underline"
+          >
+            {navDict.contact}
           </Link>
           <a
             href="https://jotadebeese.com"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="hover:text-foreground font-mono underline"
           >
             jotadebeese.com

@@ -1,50 +1,38 @@
 import React from "react";
 import { Cpu, Globe, Layers } from "lucide-react";
+import type { HomeDictionary } from "@/lib/i18n/types";
 import HomeSection from "../layouts/home-section";
 import type { CapabilityItem } from "../types";
 
-const CAPABILITIES: CapabilityItem[] = [
-  {
-    icon: Globe,
-    code: "01 / WEB APPS",
-    title: "Custom Web Applications",
-    description:
-      "Fast, tailored Next.js and TypeScript web applications designed around real business workflows instead of rigid templates.",
-  },
-  {
-    icon: Layers,
-    code: "02 / PLATFORMS",
-    title: "Booking & Operations Systems",
-    description:
-      "End-to-end customer portals, property & hospitality booking platforms, inventory dashboards, and internal tools.",
-  },
-  {
-    icon: Cpu,
-    code: "03 / ARCHITECTURE",
-    title: "Backend APIs & Automation",
-    description:
-      "Reliable databases, payment integrations, automated notifications, and high-performance services built to scale cleanly.",
-  },
-];
+const CAPABILITY_ICONS = [Globe, Layers, Cpu] as const;
+
+interface CapabilitiesGridProps {
+  dict: HomeDictionary;
+}
 
 /**
  * Three-pillar engineering capabilities grid displayed on the agency landing page.
  */
-export default function CapabilitiesGrid() {
+export default function CapabilitiesGrid({ dict }: CapabilitiesGridProps) {
+  const items: CapabilityItem[] = dict.capabilities.map((cap, idx) => ({
+    icon: CAPABILITY_ICONS[idx % CAPABILITY_ICONS.length],
+    ...cap,
+  }));
+
   return (
     <HomeSection>
       <div className="space-y-2">
         <p className="font-mono text-xs tracking-widest text-[#716860] uppercase">
-          What we build
+          {dict.capabilitiesEyebrow}
         </p>
         <h2 className="text-foreground text-2xl font-light sm:text-3xl">
-          Practical engineering.{" "}
-          <span className="font-semibold">Zero template bloat.</span>
+          {dict.capabilitiesTitlePrefix}{" "}
+          <span className="font-semibold">{dict.capabilitiesTitleBold}</span>
         </h2>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {CAPABILITIES.map(({ icon: Icon, code, title, description }) => (
+        {items.map(({ icon: Icon, code, title, description }) => (
           <div
             key={code}
             className="border-border-color space-y-3 rounded-lg border bg-white p-6"

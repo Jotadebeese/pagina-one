@@ -4,12 +4,16 @@ import type { ProjectItem } from "../types";
 
 interface ProjectCardProps {
   project: ProjectItem;
+  visitLiveLabel: string;
 }
 
 /**
  * Displays a single shipped project card with stack tags and external preview link.
  */
-export default function ProjectCard({ project }: ProjectCardProps) {
+export default function ProjectCard({
+  project,
+  visitLiveLabel,
+}: ProjectCardProps) {
   return (
     <article className="border-border-color flex flex-col justify-between space-y-6 rounded-lg border bg-white p-6 sm:p-8">
       <div className="space-y-4">
@@ -40,7 +44,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           rel="noopener noreferrer"
           className="text-foreground hover:text-utils-scent-orange inline-flex items-center gap-1.5 font-mono text-xs font-semibold underline underline-offset-4 transition-colors"
         >
-          Visit live site
+          {visitLiveLabel}
           <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>

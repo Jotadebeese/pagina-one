@@ -1,9 +1,14 @@
 import React from "react";
 import Image from "next/image";
+import type { ContactDictionary } from "@/lib/i18n/types";
 import ContactSection from "./layouts/contact-section";
 import ContactForm from "./components/contact-form";
 
-export default function ContactView() {
+interface ContactViewProps {
+  dict: ContactDictionary;
+}
+
+export default function ContactView({ dict }: ContactViewProps) {
   return (
     <ContactSection>
       <div className="border-border-color space-y-4 border-b border-dashed pb-8">
@@ -15,17 +20,15 @@ export default function ContactView() {
           className="h-auto w-44 sm:w-56"
         />
         <h1 className="text-foreground text-3xl font-extralight sm:text-5xl">
-          Tell us what you&apos;re{" "}
-          <span className="font-semibold">building.</span>
+          {dict.titlePrefix}{" "}
+          <span className="font-semibold">{dict.titleBold}</span>
         </h1>
         <p className="max-w-xl text-sm leading-relaxed text-[#5c544d] sm:text-base">
-          Share a quick overview of your app, booking platform, or operational
-          bottleneck. You&apos;ll hear directly from the engineer building your
-          system.
+          {dict.subtitle}
         </p>
       </div>
 
-      <ContactForm />
+      <ContactForm dict={dict} />
     </ContactSection>
   );
 }
