@@ -4,6 +4,24 @@
 
 ---
 
+## Current Progress & Where to Resume
+
+> **Parked State (`dev` branch, Nov 17, 2026):** Phases 1–4 of the public bilingual storefront are complete, verified (`pnpm typecheck` + `35/35` static pages on `pnpm build`), and committed. Ready to resume with copy/domain finalization, Phase 5 (Go AI & Client Portal backend), and deployment.
+
+### Completed (`[x]`)
+* **Invoicing Engine Archive:** Preserved standalone Go + PostgreSQL (`sqlc`) + Next.js contractor invoicing codebase on branch `archive/invoicing-v1` (tag `invoicing-v1`, commit `88de168`).
+* **Phase 1 (`f888906`):** `portfolio_2025` modular architecture (`src/components/<domain>/`, `src/lib/*`), global security headers, Next.js `16.4.6` + `cacheComponents: true` + `partialPrefetching: true`.
+* **Phase 2 (`10a20a7`):** Static `en`/`th` `[locale]` routing (`generateStaticParams`), `IBM_Plex_Sans_Thai` + `:lang(th)` typography overrides, cached server dictionaries (`"use cache"` + `cacheLife("max")`), `<LocaleSwitcher />`, and expanded strategy/competitor/SWOT docs.
+* **Phase 3 (`ecad996`):** Timing-safe `POST /api/revalidate`, bilingual `sitemap.ts`, `robots.ts`, cached `llms.txt`, JSON-LD (`ProfessionalService`, `WebSite`, `CreativeWork`), and lazy Turnstile widget.
+* **Phase 4 (`cb6b929`):** Full bilingual agency UI (`35/35` static routes) — multi-section Homepage (Hero + System Blueprint card, Flagship Work Bento, Industry Wedges, Capabilities, responsive Comparison Matrix, interactive ROI Calculator, CTA banner), 4 deep-dive case studies (`/work/paradise-pool-villas`, `/work/legal-document-saas`, `/work/headless-commerce`, `/work/forthweb`) with client-side `<search>` category filtering, `/about` page, and pill-selector `/contact` brief builder.
+
+### Next When Resuming (`[ ]`)
+1. **Domain & Contact Placeholders:** Finalize domain choice (`paginaworks.com` / `pagina.works`), configure `NEXT_PUBLIC_SITE_URL`, and replace placeholder LINE/WhatsApp contact details in `frontend/src/lib/i18n/dictionaries/{en,th}.ts` plus add real case-study visuals/loops (`ProjectLoopVideo`).
+2. **Phase 5 — Go (`net/http` + `sqlc` + PostgreSQL) Backend (`backend/`):** Implement `POST /api/v1/briefs/estimate` (on-site AI Scope & Proposal PDF generator + async LINE/Resend workers) and `/portal` Client Platform (project milestones, staging links, deliverables).
+3. **Production Deployment:** Deploy frontend to Vercel and configure `NEXT_PUBLIC_SITE_URL`, `REVALIDATION_SECRET`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, and `CONTACT_WEBHOOK_URL`.
+
+---
+
 ## Project Blueprints & Strategy Docs
 
 * [**`AGENTS.md`**](./AGENTS.md) — Engineering conventions (`portfolio_2025` + `paradisepoolvillas` standards), Next.js 16 `cacheComponents` (`"use cache"` + `cacheLife("max")`), Go + `sqlc` backend pattern, bilingual (`en`/`th`) typography rules, and Tailwind v4 tokens.

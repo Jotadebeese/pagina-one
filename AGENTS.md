@@ -134,3 +134,10 @@ Enforce globally via `headers()`:
 * `Referrer-Policy: strict-origin-when-cross-origin`
 * `Cross-Origin-Opener-Policy: same-origin-allow-popups`
 * `Permissions-Policy: camera=(), geolocation=(), microphone=()`
+
+---
+
+## 7. Current Project Status (Parked Nov 17, 2026)
+
+* **Completed (`Phases 1–4`):** Next.js `16.4.6` (`cacheComponents: true`, `partialPrefetching: true`) bilingual (`en` / `th`) agency storefront generating `35/35` static pages across `/[locale]`, `/work` (+ `/work/[slug]`), `/services`, `/process`, `/about`, and `/contact`, plus `/api/revalidate`, `sitemap.ts`, `robots.ts`, `llms.txt`, and lazy Turnstile.
+* **Pending Next (`Phase 5 & Launch Prep`):** Finalize domain (`paginaworks.com` / `pagina.works`), replace placeholder LINE/WhatsApp channels in `src/lib/i18n/dictionaries/{en,th}.ts`, build `backend/` Go (`net/http` + `sqlc` + PostgreSQL) AI scoping/PDF API + `/portal` Client Platform, and deploy to production.

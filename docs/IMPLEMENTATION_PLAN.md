@@ -2,6 +2,14 @@
 
 > Phased engineering roadmap to scale Pagina into a static-first bilingual (`en`/`th`) agency storefront powered by **Next.js 16 (`cacheComponents: true`)** paired with a **Go (`net/http` + `sqlc` + PostgreSQL)** backend for on-site AI tooling and the Client Platform (`/portal`).
 
+### Status Summary (`Phases 1–4 Complete | Parked Ready for Phase 5 & Copy Polish`)
+- [x] **Phase 1:** `portfolio_2025` folder architecture, security headers & Next.js `16.4.6` `"use cache"` upgrade (`f888906`)
+- [x] **Phase 2:** Static bilingual `en`/`th` `[locale]` routing, server-only dictionaries & Thai typography (`10a20a7`)
+- [x] **Phase 3:** Signed `/api/revalidate`, bilingual `sitemap.ts`/`robots.ts`/`llms.txt`, JSON-LD & lazy Turnstile (`ecad996`)
+- [x] **Phase 4:** Full agency homepage, `/work/[slug]` deep-dive case studies, `/about`, Comparison Matrix, ROI Calculator & pill-selector brief builder (`cb6b929`)
+- [ ] **Copy / Asset Polish:** Finalize domain (`paginaworks.com` / `pagina.works`), swap placeholder LINE/WhatsApp numbers in `en.ts`/`th.ts`, and add case-study media/loop videos (`ProjectLoopVideo`)
+- [ ] **Phase 5:** Implement `backend/` Go (`net/http` + `sqlc` + PostgreSQL) AI scope/PDF engine & `/portal` Client Platform
+
 ---
 
 ## Phase 1: `portfolio_2025` Folder Architecture & Next.js 16 Upgrade `[x] Completed`
