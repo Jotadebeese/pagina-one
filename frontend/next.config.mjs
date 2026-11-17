@@ -61,6 +61,7 @@ const nextConfig = {
       { source: "/work", destination: "/en/work", permanent: false },
       { source: "/services", destination: "/en/services", permanent: false },
       { source: "/process", destination: "/en/process", permanent: false },
+      { source: "/about", destination: "/en/about", permanent: false },
       { source: "/contact", destination: "/en/contact", permanent: false },
     ];
   },

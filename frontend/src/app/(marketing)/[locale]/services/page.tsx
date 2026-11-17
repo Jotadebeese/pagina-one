@@ -36,7 +36,13 @@ async function ServicesLoader({
   }
 
   const dict = await getDictionary(locale);
-  return <ServicesView locale={locale} dict={dict.services} />;
+  return (
+    <ServicesView
+      locale={locale}
+      dict={dict.services}
+      comparisonDict={dict.home.comparison}
+    />
+  );
 }
 
 export default function LocalizedServicesPage({

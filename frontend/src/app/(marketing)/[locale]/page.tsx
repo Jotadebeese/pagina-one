@@ -38,7 +38,7 @@ async function HomeLoader({
   }
 
   const dict = await getDictionary(locale);
-  return <HomeView locale={locale} dict={dict.home} />;
+  return <HomeView locale={locale} dict={dict.home} workDict={dict.work} />;
 }
 
 export default function LocalizedHomePage({

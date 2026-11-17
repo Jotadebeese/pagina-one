@@ -6,7 +6,7 @@ interface ServiceTierCardProps {
 }
 
 /**
- * Productized agency engagement tier card.
+ * Productized agency engagement tier card showing scope, timeline, and THB/USD range.
  */
 export default function ServiceTierCard({ tier }: ServiceTierCardProps) {
   return (
@@ -20,6 +20,9 @@ export default function ServiceTierCard({ tier }: ServiceTierCardProps) {
         </div>
 
         <h2 className="text-foreground text-xl font-semibold">{tier.title}</h2>
+        <p className="text-utils-scent-orange font-mono text-xs font-semibold">
+          {tier.priceRange}
+        </p>
         <p className="text-sm leading-relaxed text-[#5c544d]">{tier.summary}</p>
       </div>
 

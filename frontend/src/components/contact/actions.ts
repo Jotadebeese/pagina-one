@@ -6,9 +6,11 @@ import {
 } from "@/lib/security";
 import { validateContactForm } from "./schema";
 import type {
+  BudgetOption,
   ContactActionState,
   ContactFormData,
   ProjectTypeOption,
+  TimelineOption,
 } from "./types";
 
 function parseProjectType(raw: FormDataEntryValue | null): ProjectTypeOption {
@@ -24,8 +26,29 @@ function parseProjectType(raw: FormDataEntryValue | null): ProjectTypeOption {
   return "web-platform";
 }
 
+function parseBudget(raw: FormDataEntryValue | null): BudgetOption {
+  const val = typeof raw === "string" ? raw : "unsure";
+  if (val === "tier1" || val === "tier2" || val === "tier3" || val === "unsure") {
+    return val;
+  }
+  return "unsure";
+}
+
+function parseTimeline(raw: FormDataEntryValue | null): TimelineOption {
+  const val = typeof raw === "string" ? raw : "standard";
+  if (
+    val === "urgent" ||
+    val === "standard" ||
+    val === "flexible" ||
+    val === "ongoing"
+  ) {
+    return val;
+  }
+  return "standard";
+}
+
 /**
- * Server action handling project inquiry validation, honeypot trapping,
+ * Server action handling interactive project brief validation, honeypot trapping,
  * Turnstile verification, and optional webhook delivery.
  */
 export async function submitContactInquiry(
@@ -36,6 +59,8 @@ export async function submitContactInquiry(
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
     projectType: parseProjectType(formData.get("projectType")),
+    budget: parseBudget(formData.get("budget")),
+    timeline: parseTimeline(formData.get("timeline")),
     message: String(formData.get("message") ?? ""),
   };
 
@@ -103,6 +128,6 @@ export async function submitContactInquiry(
   return {
     result: "success",
     message:
-      "Thanks — your project inquiry is logged. We'll respond within 1 business day.",
+      "Thanks — your project brief is logged. We'll respond within 1 business day.",
   };
 }

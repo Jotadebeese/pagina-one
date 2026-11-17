@@ -43,6 +43,7 @@ export default function Navbar({ locale, dict }: NavbarProps) {
             <NavLink href={localizePath(locale, "/process")}>
               {dict.process}
             </NavLink>
+            <NavLink href={localizePath(locale, "/about")}>{dict.about}</NavLink>
             <NavLink href={localizePath(locale, "/contact")}>
               {dict.contact}
             </NavLink>

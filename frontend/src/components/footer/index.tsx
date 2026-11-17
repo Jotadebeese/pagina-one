@@ -45,6 +45,12 @@ export default function Footer({ locale, dict, navDict }: FooterProps) {
             {navDict.process}
           </Link>
           <Link
+            href={localizePath(locale, "/about")}
+            className="hover:text-foreground underline"
+          >
+            {navDict.about}
+          </Link>
+          <Link
             href={localizePath(locale, "/contact")}
             className="hover:text-foreground underline"
           >

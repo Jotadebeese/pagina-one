@@ -40,7 +40,7 @@
 
 ---
 
-## Phase 4: High-Converting Agency UI, Deep-Dive Case Studies & Interactive Tools `[ ] Next`
+## Phase 4: High-Converting Agency UI, Deep-Dive Case Studies & Interactive Tools `[x] Completed`
 
 Modeled on the studio teardowns in [`docs/STRATEGY_AND_MARKET.md`](./STRATEGY_AND_MARKET.md) (`craate.com`, `significa.co`, `bakkenbaeck.com`, `metalab.com`, `work.co`):
 
@@ -65,7 +65,7 @@ Modeled on the studio teardowns in [`docs/STRATEGY_AND_MARKET.md`](./STRATEGY_AN
 
 ---
 
-## Phase 5: Go (`net/http` + `sqlc` + PostgreSQL) Backend, AI Engine & Client Portal (`/portal`)
+## Phase 5: Go (`net/http` + `sqlc` + PostgreSQL) Backend, AI Engine & Client Portal (`/portal`) `[ ] Next`
 
 Re-introduce a lean, idiomatic **Go 1.22+ (`backend/`)** service dedicated exclusively to Pagina's live AI tools and Client Platform (keeping the separate invoicing SaaS archived on `archive/invoicing-v1`):
 
